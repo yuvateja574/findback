@@ -88,35 +88,20 @@ Use the credentials you already use for MySQL Workbench. Do not share your passw
 
 Do not run Copy-Item .env.example .env again after setting your credentials, because it may overwrite your settings.
 
-### Step D — Start Node.js (terminal 1)
-
-```powershell
-npm.cmd run server
-```
-
-Expected output:
-
-```text
-FindBack API: http://127.0.0.1:5001/api/health
-MySQL connection successful.
-```
-
-Open http://127.0.0.1:5001/api/health and verify:
-```json
-{"status":"ok","database":"connected"}
-```
-
-Keep the backend terminal running.
-
-### Step E — Start React (terminal 2)
-
-Open a second terminal inside the same findback folder. Run:
+### Step D — Start the app
 
 ```powershell
 npm.cmd run dev
 ```
 
-Open **http://127.0.0.1:5175/** in Chrome. Keep both terminals running.
+This starts both the MySQL API and the Vite frontend. Open http://127.0.0.1:5001/api/health and verify:
+```json
+{"status":"ok","database":"connected"}
+```
+
+Open **http://127.0.0.1:5175/** in Chrome and keep the terminal running.
+
+To run the API and frontend in separate terminals instead, use `npm.cmd run server` and `npm.cmd run dev:vite`.
 
 FindBack uses frontend port 5175 and backend port 5001 by default, avoiding the typical CourseHub ports 5173/5174 and 5000.
 
