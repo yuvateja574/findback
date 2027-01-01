@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=join(root,'.vercel','output'),fn=join(out,'functions','api.func');
-const build=spawnSync(process.execPath,[join(root,'node_modules','vite','bin','vite.js'),'build'],{cwd:root,stdio:'inherit',env:{...process.env,VITE_REVIEW_LOGIN:'true'}});
+const build=spawnSync(process.execPath,[join(root,'node_modules','vite','bin','vite.js'),'build'],{cwd:root,stdio:'inherit',env:{...process.env}});
 if(build.status!==0)process.exit(build.status||1);
 rmSync(out,{recursive:true,force:true});mkdirSync(fn,{recursive:true});
 cpSync(join(root,'dist'),join(out,'static'),{recursive:true});
