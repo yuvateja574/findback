@@ -33,6 +33,15 @@ export function createApi(db) {
     return {lost,found};
   }
   router.get('/health',async(_req,res)=>{await q('SELECT 1');res.json({status:'ok',database:'connected'});});
+  router.get('/dashboard',async(_req,res)=>{
+    const items=await listItems();
+    const claims=await q(`SELECT c.claim_id,c.lost_item_id,c.found_item_id,c.proof_note,c.match_score,c.status,c.created_at,c.resolved_at,
+      l.title AS lost_title,l.location AS lost_location,f.title AS found_title,f.location AS found_location
+      FROM claims c JOIN items l ON l.item_id=c.lost_item_id JOIN items f ON f.item_id=c.found_item_id
+      ORDER BY c.claim_id DESC`);
+    const excluded=new Set(claims.map(c=>c.lost_item_id+':'+c.found_item_id));
+    res.json({items,matches:getMatches(items,excluded),claims});
+  });
   router.get('/items',async(_req,res)=>{res.json(await listItems());});
   router.get('/items/:id/photo',async(req,res)=>{
     const rows=await q('SELECT photo_mime, photo_data FROM items WHERE item_id=?',[idValue(req.params.id)]);

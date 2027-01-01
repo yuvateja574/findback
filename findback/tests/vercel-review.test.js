@@ -7,7 +7,6 @@ test('hosted mode fails closed without remote DB credentials and does not requir
   assert.throws(()=>createOnlineApp({}),/DB_HOST/);
   const cfg=buildOnlinePoolConfig({DB_HOST:'db.example.com',DB_NAME:'findback_demo',DB_USER:'demo_user',DB_PASSWORD:'test-only-password'});
   assert.equal(cfg.host,'db.example.com');
-  assert.equal(cfg.connectionLimit,1);
   assert.equal(cfg.ssl.rejectUnauthorized,true);
   assert.equal(cfg.ssl.verifyIdentity,true);
   assert.equal(translatePath('/api?__findback_route=items%2F1%2Fphoto'),'/api/items/1/photo');
@@ -19,6 +18,10 @@ test('hosted mode serves API routes directly without sign-in',async()=>{
   const base='http://127.0.0.1:'+server.address().port+'/api/';
   try{
     assert.equal((await fetch(base+'health')).status,200);
+    const dash=await fetch(base+'dashboard');
+    assert.equal(dash.status,200);
+    const data=await dash.json();
+    assert.ok(Array.isArray(data.items)&&Array.isArray(data.matches)&&Array.isArray(data.claims));
     assert.equal((await fetch(base+'items')).status,200);
     assert.equal((await fetch(base+'matches')).status,200);
     assert.equal((await fetch(base+'claims')).status,200);

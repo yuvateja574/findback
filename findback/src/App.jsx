@@ -146,7 +146,7 @@ export default function App({onLogout}={}){
   const reqId=useRef(0);
   async function refresh(showLoading=true){
     const id=++reqId.current;if(showLoading)setLoading(true);setLoadError('');
-    try{const [items,matches,claims]=await Promise.all(['items','matches','claims'].map(v=>api(v)));if(id===reqId.current)setData({items,matches,claims});}
+    try{const {items,matches,claims}=await api('dashboard');if(id===reqId.current)setData({items,matches,claims});}
     catch(e){if(id===reqId.current)setLoadError(e.message);}
     finally{if(id===reqId.current)setLoading(false);}
   }

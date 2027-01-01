@@ -21,19 +21,47 @@ export function buildOnlinePoolConfig(env=process.env){
     database:env.DB_NAME,
     dateStrings:true,
     ssl,
-    waitForConnections:true,
-    connectionLimit:1,
-    queueLimit:20,
-    connectTimeout:10000,
-    maxIdle:0,
-    idleTimeout:1000
+    connectTimeout:10000
+  };
+}
+
+function createRequestDb(config){
+  let connPromise=null;
+  let closed=false;
+  const getConn=()=>{
+    if(!connPromise)connPromise=mysql.createConnection(config);
+    return connPromise;
+  };
+  return {
+    async execute(sql,params=[]){
+      const conn=await getConn();
+      return conn.execute(sql,params);
+    },
+    async getConnection(){
+      const conn=await getConn();
+      return {
+        beginTransaction:()=>conn.beginTransaction(),
+        execute:(sql,params=[])=>conn.execute(sql,params),
+        commit:()=>conn.commit(),
+        rollback:()=>conn.rollback(),
+        release:()=>{}
+      };
+    },
+    async close(){
+      if(closed||!connPromise)return;
+      closed=true;
+      const p=connPromise;
+      connPromise=null;
+      try{const conn=await p;await conn.end();}catch{}
+    }
   };
 }
 
 export function createOnlineApp(env=process.env){
-  const pool=mysql.createPool(buildOnlinePoolConfig(env));
+  const pool=mysql.createPool({...buildOnlinePoolConfig(env),waitForConnections:true,connectionLimit:1,maxIdle:0,idleTimeout:1000});
   return createApp(pool,{online:true});
 }
+
 export function translatePath(url){
   const parsed=new URL(url,'http://localhost');
   if(parsed.pathname==='/api'){
@@ -42,13 +70,20 @@ export function translatePath(url){
   }
   return parsed.pathname+parsed.search;
 }
-let app;
+
 export default function handler(req,res){
+  let db;
   try{
-    if(!app)app=createOnlineApp();
+    const config=buildOnlinePoolConfig();
+    db=createRequestDb(config);
+    const cleanup=()=>{db.close();};
+    res.once('finish',cleanup);
+    res.once('close',cleanup);
+    const app=createApp(db,{online:true});
     req.url=translatePath(req.url||'/api');
     return app(req,res);
   }catch(e){
+    if(db)db.close();
     console.error('FindBack configuration:',e.code||e.message);
     res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
     res.end(JSON.stringify({message:'Configure the hosted demo database in Vercel environment variables.'}));
