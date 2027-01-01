@@ -22,11 +22,11 @@ export function buildOnlinePoolConfig(env=process.env){
     dateStrings:true,
     ssl,
     waitForConnections:true,
-    connectionLimit:3,
+    connectionLimit:1,
     queueLimit:20,
     connectTimeout:10000,
-    maxIdle:2,
-    idleTimeout:60000
+    maxIdle:0,
+    idleTimeout:1000
   };
 }
 

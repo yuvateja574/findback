@@ -25,6 +25,7 @@ export function createApp(db,{review=null,online=false}={}){
     if(err.code==='ER_BAD_FIELD_ERROR'&&String(err.message).includes('phone_number'))return res.status(503).json({message:'Run database/upgrade_phone.sql in MySQL Workbench, then refresh.'});
     if(err.code==='ER_DUP_ENTRY')return res.status(409).json({message:'A claim already exists for this pair of reports.'});
     if(err.code==='ER_ROW_IS_REFERENCED_2')return res.status(409).json({message:'This report has a claim history and cannot be deleted.'});
+    if(err.code==='ER_USER_LIMIT_REACHED')return res.status(503).json({message:'The MySQL database connection limit was reached. Close extra Workbench connections or wait a minute and refresh.'});
     if(['ECONNREFUSED','ER_ACCESS_DENIED_ERROR','ER_BAD_DB_ERROR','ETIMEDOUT','ENOTFOUND','ER_NO_SUCH_TABLE'].includes(err.code))return res.status(503).json({message:'MySQL is unavailable. Check your MySQL service, .env settings and database/setup.sql.'});
     console.error('API error:',err.code||err.message);return res.status(500).json({message:'Something went wrong. Check the Node.js terminal.'});
   });

@@ -7,6 +7,7 @@ test('hosted mode fails closed without remote DB credentials and does not requir
   assert.throws(()=>createOnlineApp({}),/DB_HOST/);
   const cfg=buildOnlinePoolConfig({DB_HOST:'db.example.com',DB_NAME:'findback_demo',DB_USER:'demo_user',DB_PASSWORD:'test-only-password'});
   assert.equal(cfg.host,'db.example.com');
+  assert.equal(cfg.connectionLimit,1);
   assert.equal(cfg.ssl.rejectUnauthorized,true);
   assert.equal(cfg.ssl.verifyIdentity,true);
   assert.equal(translatePath('/api?__findback_route=items%2F1%2Fphoto'),'/api/items/1/photo');
