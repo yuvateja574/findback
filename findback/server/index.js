@@ -23,14 +23,21 @@ async function main(){
     }catch(e){await pool.end();throw new Error('Review database setup failed: '+(e.code||'connection failed'));}
   }
   const app=createApp(pool,{review:config.review});
-  app.listen(config.port,config.host,async()=>{
+  const server=app.listen(config.port,config.host);
+  let failed=false;
+  server.once('listening',async()=>{
+    if(failed)return;
     console.log(config.review?'FindBack protected review server is running on port '+config.port+'.':'FindBack API: http://'+config.host+':'+config.port+'/api/health');
     if(!config.review){
       try{await pool.query('SELECT 1');console.log('MySQL connection successful.');}
       catch(e){console.error('MySQL connection failed:',e.code||e.message);console.error('Run database/setup.sql and check your .env file.');}
     }
-  }).on('error',async e=>{
-    console.error('Server startup failed:',e.code||'listen failed');await pool.end();process.exitCode=1;
+  });
+  server.once('error',async e=>{
+    failed=true;
+    if(e.code==='EADDRINUSE')console.error('Port '+config.port+' is already in use. Stop the existing server or open http://'+config.host+':'+config.port+'/');
+    else console.error('Server startup failed:',e.code||'listen failed');
+    await pool.end();process.exitCode=1;
   });
 }
 main().catch(e=>{console.error('STARTUP ERROR:',e.code||e.message);process.exitCode=1;});
