@@ -3,11 +3,17 @@ import multer from 'multer';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createApi} from './api.js';
+import {reviewAuth} from './review-auth.js';
+import {createReviewSession} from './review-session.js';
 
-export function createApp(db){
+export function createApp(db,{review=null,online=false}={}){
   const app=express();app.disable('x-powered-by');
   app.use((_req,res,next)=>{res.set('X-Content-Type-Options','nosniff');next();});
+  app.get('/healthz',(_req,res)=>res.set('Cache-Control','no-store').json({status:'ok'}));
   app.use(express.json({limit:'64kb'}));
+  const session=review&&online?createReviewSession(review):null;
+  if(session)session.register(app);
+  if(review)app.use(reviewAuth(review,session));
   app.use('/api',createApi(db));
   app.use('/api',(_req,res)=>res.status(404).json({message:'API route not found.'}));
   const dist=fileURLToPath(new URL('../dist/',import.meta.url));
