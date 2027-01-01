@@ -1,0 +1,7 @@
+STOP both running terminals (Ctrl+C).
+Extract the contents of this ZIP directly into your existing FindBack-FullStack/findback folder, replacing matching files.
+Do not delete the old folder. Your .env, package.json and node_modules are not included or changed.
+Open database/upgrade_phone.sql in MySQL Workbench and execute the complete script. It adds the phone column while preserving all existing data.
+Restart: npm.cmd run server (terminal 1), npm.cmd run dev (terminal 2).
+Open http://127.0.0.1:5175/ and test both report forms and View details.
+Use fictional phone numbers for the local demo. This app does not have authentication or contact access controls.
